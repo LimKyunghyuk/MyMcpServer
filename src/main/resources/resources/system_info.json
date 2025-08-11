@@ -1,0 +1,6 @@
+{
+  "uri": "system://info",
+  "name": "시스템 정보",
+  "description": "현재 시스템의 정보를 제공합니다 (OS, Java 버전, 메모리 사용량 등)",
+  "mimeType": "application/json"
+}

@@ -1,5 +1,7 @@
 package org.devlion.mcp.server.tool;
 
+import org.devlion.mcp.server.common.processor.Capability;
+//import org.devlion.mcp.server.config.ToolConfigLoader;
 import org.devlion.mcp.server.schema.McpError;
 import org.devlion.mcp.server.schema.McpMessage;
 import org.devlion.mcp.server.schema.Tool;
@@ -9,94 +11,119 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * MCP 서버에서 사용할 도구들을 등록하고 관리하는 클래스
  */
 public class ToolRegistry {
     private static final Logger logger = LoggerFactory.getLogger(ToolRegistry.class);
-    
-    private final List<Tool> tools;
+
+    private final List<Capability<Tool>> tools = new ArrayList<>();
 
     public ToolRegistry() {
-        this.tools = new ArrayList<>();
+
         registerTools();
     }
 
     /**
-     * 도구들을 등록합니다.
+     * JSON 파일에서 도구들을 로드하여 등록합니다.
      */
     private void registerTools() {
-        // 현재 시간을 반환하는 도구
-        Tool currentTimeTool = new Tool(
+        try {
+
+            tools.add(new CalculatorTool());
+
+//            List<Tool> loadedTools = ToolConfigLoader.loadAllTools();
+//            tools.addAll(loadedTools);
+            logger.info("JSON 파일에서 도구 로드 완료. 총 {}개", tools.size());
+        } catch (Exception e) {
+            logger.error("도구 로드 중 오류 발생", e);
+            // fallback으로 기본 도구라도 등록할 수 있음
+//            registerFallbackTools();
+        }
+    }
+    
+    /**
+     * JSON 파일 로드에 실패했을 때 사용할 기본 도구들
+     */
+   /* private void registerFallbackTools() {
+        logger.warn("JSON 파일 로드 실패로 인해 기본 도구를 사용합니다");
+        
+        // 최소한의 기본 도구만 하드코딩으로 등록
+        Tool basicTool = new Tool(
             "current_time",
             "현재 날짜와 시간을 반환합니다",
-            Map.of(
-                "type", "object",
-                "properties", Map.of(
-                    "format", Map.of(
-                        "type", "string",
-                        "description", "시간 형식 (기본값: yyyy-MM-dd HH:mm:ss)"
-                    )
-                )
-            )
+            Map.of("type", "object", "properties", Map.of())
         );
-        tools.add(currentTimeTool);
-
-        // 간단한 계산기 도구
-        Tool calculatorTool = new Tool(
-            "calculator",
-            "간단한 수학 계산을 수행합니다 (덧셈, 뺄셈, 곱셈, 나눗셈)",
-            Map.of(
-                "type", "object",
-                "properties", Map.of(
-                    "a", Map.of(
-                        "type", "number",
-                        "description", "첫 번째 숫자"
-                    ),
-                    "b", Map.of(
-                        "type", "number",
-                        "description", "두 번째 숫자"
-                    ),
-                    "operation", Map.of(
-                        "type", "string",
-                        "description", "수행할 연산 (add, subtract, multiply, divide)",
-                        "enum", Arrays.asList("add", "subtract", "multiply", "divide")
-                    )
-                ),
-                "required", Arrays.asList("a", "b", "operation")
-            )
-        );
-        tools.add(calculatorTool);
-
-        // 인사 도구
-        Tool greetingTool = new Tool(
-            "greeting",
-            "사용자에게 인사합니다",
-            Map.of(
-                "type", "object",
-                "properties", Map.of(
-                    "name", Map.of(
-                        "type", "string",
-                        "description", "인사할 사람의 이름"
-                    ),
-                    "language", Map.of(
-                        "type", "string",
-                        "description", "인사 언어 (korean, english)",
-                        "enum", Arrays.asList("korean", "english")
-                    )
-                ),
-                "required", Arrays.asList("name")
-            )
-        );
-        tools.add(greetingTool);
-
-        logger.info("모든 도구가 등록되었습니다. 총 {}개", tools.size());
-    }
+        tools.add(basicTool);
+        
+        logger.info("기본 도구 등록 완료. 총 {}개", tools.size());
+    }*/
 
     public List<Tool> getToolList() {
-        return new ArrayList<>(tools);
+
+        if (tools.isEmpty()) {
+            logger.warn("등록된 도구가 없습니다.");
+            return Collections.emptyList();
+        }
+
+        // tools에서 Tool 객체의 정의를 추출하여 반환
+        List<Tool> toolDefinitions = tools.stream()
+                .map(capability -> {
+                    Tool tool = capability.definition();
+                    if (tool == null) {
+                        logger.warn("도구 정의가 null인 도구가 있습니다: {}", capability.getName());
+                    }
+                    return tool;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        return toolDefinitions;
     }
+    
+    /**
+     * 특정 도구를 다시 로드합니다.
+     * 
+     * @param toolName 도구 이름
+     * @return 성공 여부
+     */
+//    public boolean reloadTool(String toolName) {
+//        try {
+//            Tool newTool = ToolConfigLoader.reloadTool(toolName);
+//            if (newTool != null) {
+//                // 기존 도구 제거
+//                tools.removeIf(tool -> tool.getName().equals(toolName));
+//                // 새 도구 추가
+//                tools.add(newTool);
+//                logger.info("도구 재로드 성공: {}", toolName);
+//                return true;
+//            }
+//        } catch (Exception e) {
+//            logger.error("도구 재로드 실패: {}", toolName, e);
+//        }
+//        return false;
+//    }
+    
+    /**
+     * 모든 도구를 다시 로드합니다.
+     */
+    public void reloadAllTools() {
+        tools.clear();
+        registerTools();
+        logger.info("모든 도구 재로드 완료");
+    }
+    
+//    /**
+//     * 특정 도구가 등록되어 있는지 확인합니다.
+//     *
+//     * @param toolName 도구 이름
+//     * @return 등록 여부
+//     */
+//    public boolean isToolRegistered(String toolName) {
+//        return tools.stream().anyMatch(tool -> tool.getName().equals(toolName));
+//    }
 
     @SuppressWarnings("unchecked")
     public McpMessage handleToolCall(Object id, Object params) {
@@ -109,21 +136,26 @@ public class ToolRegistry {
                 arguments = new HashMap<>();
             }
 
-            switch (toolName) {
-                case "current_time":
-                    return handleCurrentTime(id, arguments);
-                case "calculator":
-                    return handleCalculator(id, arguments);
-                case "greeting":
-                    return handleGreeting(id, arguments);
-                default:
-                    return McpMessage.error(id, new McpError(-1, "알 수 없는 도구: " + toolName));
+            // Optional<Tool> ???
+            Capability<Tool> foundCapability = tools.stream()
+                    .filter(t -> t.getName().equals(toolName))
+                    .findFirst()
+                    .orElse(null);
+
+
+            if (foundCapability != null) {
+
+                logger.info("도구 '{}' 호출됨", toolName);
+                return foundCapability.execute(id, arguments);
             }
+
+            return null;
 
         } catch (Exception e) {
             logger.error("도구 호출 중 오류 발생", e);
             return McpMessage.error(id, new McpError(-1, "도구 실행 중 오류가 발생했습니다: " + e.getMessage()));
         }
+
     }
 
     /**

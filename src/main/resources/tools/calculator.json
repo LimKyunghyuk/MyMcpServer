@@ -1,0 +1,23 @@
+{
+  "name": "calculator",
+  "description": "간단한 수학 계산을 수행합니다 (덧셈, 뺄셈, 곱셈, 나눗셈)",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "a": {
+        "type": "number",
+        "description": "첫 번째 숫자"
+      },
+      "b": {
+        "type": "number",
+        "description": "두 번째 숫자"
+      },
+      "operation": {
+        "type": "string",
+        "description": "수행할 연산 (add, subtract, multiply, divide)",
+        "enum": ["add", "subtract", "multiply", "divide"]
+      }
+    },
+    "required": ["a", "b", "operation"]
+  }
+}

@@ -99,10 +99,14 @@ public class McpServerMain {
     
     private void handleRequest(McpMessage request, PrintWriter writer) {
         try {
+
+            // McpMessage를 JSON 형태로 로그 출력
+            logger.debug("요청 수신: {}", objectMapper.writeValueAsString(request));
+
             String method = request.getMethod();
             Object id = request.getId();
             
-            logger.debug("요청 처리: method={}, id={}", method, id);
+//            logger.debug("요청 처리: method={}, id={}", method, id);
             
             McpMessage response;
             
@@ -161,6 +165,8 @@ public class McpServerMain {
         Map<String, Object> result = Map.of(
             "tools", toolRegistry.getToolList()
         );
+
+        logger.debug("도구 목록 요청에 대한 응답: {}", result);
         return McpMessage.response(id, result);
     }
     
@@ -195,7 +201,7 @@ public class McpServerMain {
             String json = objectMapper.writeValueAsString(response);
             
             // 디버그를 위해 JSON 길이 확인
-            logger.debug("응답 전송 (길이: {}): {}", json.length(), json.substring(0, Math.min(100, json.length())));
+            logger.debug("응답 전송 (길이: {}): {}", json.length(), json);
             
             // JSON 메시지를 한 줄로 출력하고 즉시 플러시
             writer.println(json); // println 사용으로 개행 문자 확실히 추가

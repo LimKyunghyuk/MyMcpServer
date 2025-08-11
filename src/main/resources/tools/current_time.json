@@ -1,0 +1,13 @@
+{
+  "name": "current_time",
+  "description": "현재 날짜와 시간을 반환합니다",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "format": {
+        "type": "string",
+        "description": "시간 형식 (기본값: yyyy-MM-dd HH:mm:ss)"
+      }
+    }
+  }
+}
