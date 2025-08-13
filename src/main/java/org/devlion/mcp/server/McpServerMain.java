@@ -21,7 +21,10 @@ import java.util.concurrent.Executors;
 public class McpServerMain {
     private static final Logger logger = LoggerFactory.getLogger(McpServerMain.class);
     private static final ObjectMapper objectMapper = new ObjectMapper();
-    
+
+    static {
+        objectMapper.configure(com.fasterxml.jackson.core.JsonGenerator.Feature.ESCAPE_NON_ASCII, false);
+    }
     private final ToolRegistry toolRegistry;
     private final ResourceRegistry resourceRegistry;
     private final PromptRegistry promptRegistry;
@@ -32,7 +35,7 @@ public class McpServerMain {
 
     public McpServerMain() {
         // ObjectMapper UTF-8 설정 - ASCII 이스케이프 활성화로 한글 문제 방지
-        this.objectMapper.configure(com.fasterxml.jackson.core.JsonGenerator.Feature.ESCAPE_NON_ASCII, true);
+//        this.objectMapper.configure(com.fasterxml.jackson.core.JsonGenerator.Feature.ESCAPE_NON_ASCII, false);
         
         this.toolRegistry = new ToolRegistry();
         this.resourceRegistry = new ResourceRegistry();
@@ -202,13 +205,31 @@ public class McpServerMain {
             
             // 디버그를 위해 JSON 길이 확인
             logger.debug("응답 전송 (길이: {}): {}", json.length(), json);
-            
+
+
             // JSON 메시지를 한 줄로 출력하고 즉시 플러시
             writer.println(json); // println 사용으로 개행 문자 확실히 추가
             writer.flush(); // 명시적 플러시
-            
+
+
         } catch (Exception e) {
             logger.error("응답 전송 중 오류 발생", e);
         }
+    }
+
+    public ToolRegistry getToolRegistry() {
+        return toolRegistry;
+    }
+
+    public ResourceRegistry getResourceRegistry() {
+        return resourceRegistry;
+    }
+
+    public PromptRegistry getPromptRegistry() {
+        return promptRegistry;
+    }
+
+    public ExecutorService getExecutor() {
+        return executor;
     }
 }

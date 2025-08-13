@@ -47,7 +47,8 @@ class McpServerMainTest {
 
         // when
         serverThread.start();
-        outputStream.write((jsonRequest + "\n").getBytes(StandardCharsets.UTF_8));
+        //outputStream.write((jsonRequest + "\n").getBytes(StandardCharsets.UTF_8));
+        outputStream.write((jsonRequest + "\n").getBytes());
         outputStream.flush();
 
         // then

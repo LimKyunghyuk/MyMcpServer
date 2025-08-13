@@ -7,6 +7,7 @@ import org.devlion.mcp.server.schema.InputSchema;
 import org.devlion.mcp.server.schema.McpMessage;
 import org.devlion.mcp.server.schema.Property;
 import org.devlion.mcp.server.schema.Tool;
+import org.devlion.mcp.server.util.ToolFileLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,84 +19,17 @@ import java.util.Map;
 
 public class CalculatorTool implements Capability<Tool> {
     private static final Logger logger = LoggerFactory.getLogger(CalculatorTool.class);
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+
+    private final Tool tool = ToolFileLoader.loadToolFromFile("calculator.json");
 
     @Override
     public String getName() {
-        return "calculator";
-    }
-
-    public Tool loadToolFromFile(String fileName) throws IOException {
-        String resourcePath = "/tools/" + fileName;
-
-        try (InputStream inputStream = Capability.class.getResourceAsStream(resourcePath)) {
-            if (inputStream == null) {
-                throw new IOException("도구 설정 파일을 찾을 수 없습니다: " + resourcePath);
-            }
-
-            return objectMapper.readValue(inputStream, Tool.class);
-
-            /*
-            // JSON을 Map으로 파싱
-            @SuppressWarnings("unchecked")
-            Map<String, Object> toolConfig = objectMapper.readValue(inputStream, Map.class);
-
-            // Tool 객체 생성
-            String name = (String) toolConfig.get("name");
-            String description = (String) toolConfig.get("description");
-            @SuppressWarnings("unchecked")
-            Map<String, Object> inputSchema = (Map<String, Object>) toolConfig.get("inputSchema");
-
-            if (name == null || description == null) {
-                throw new IOException("도구 설정에 필수 필드가 없습니다: " + fileName);
-            }
-
-            return new Tool(name, description, inputSchema);
-//            return null; // 실제로는 InputSchema를 채워야 함
-*/
-        } catch (Exception e) {
-            logger.error("도구 설정 파일 파싱 실패: {}", fileName, e);
-            throw e;
-        }
+        return tool.getName();
     }
 
     @Override
     public Tool definition() {
-
-        try {
-            return loadToolFromFile("calculator.json");
-
-        } catch (Exception e) {
-            logger.error("도구 파일 로드 실패: {}", "calculator.json", e);
-        }
-
-        return null;
-
-
-
-//        return Tool.builder()
-//            .name("calculator")
-//                .description("간단한 수학 계산을 수행합니다 (덧셈, 뺄셈, 곱셈, 나눗셈)")
-//                .inputSchema(InputSchema.builder()
-//                        .type("object")
-//                        .properties(Map.of(
-//                                "a", Property.builder()
-//                                        .type("number")
-//                                        .description("첫 번째 숫자")
-//                                        .build(),
-//                                "b", Property.builder()
-//                                        .type("number")
-//                                        .description("두 번째 숫자")
-//                                        .build(),
-//                                "operation", Property.builder()
-//                                        .type("string")
-//                                        .description("수행할 연산 (add, subtract, multiply, divide)")
-//                                        .enumValues(Arrays.asList("add", "subtract", "multiply", "divide"))
-//                                        .build()
-//                        ))
-//                        .required(Arrays.asList("a", "b", "operation"))
-//                        .build())
-//                .build();
+        return tool;
     }
 
     @Override
