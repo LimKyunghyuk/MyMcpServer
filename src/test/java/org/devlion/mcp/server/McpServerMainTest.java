@@ -7,8 +7,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.*;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
 import java.util.concurrent.ExecutorService;
 
 class McpServerMainTest {
@@ -38,11 +36,36 @@ class McpServerMainTest {
     }
 
     @Test
-    @DisplayName("서버가 초기화 요청을 올바르게 처리하는지 테스트")
-    void testServerInitializeRequest() throws IOException, URISyntaxException {
+    @DisplayName("initialize")
+    void initialize() throws IOException, URISyntaxException {
 
         // given
-        String jsonRequest = readFileContent("request/mcp-request.json");
+        String jsonRequest = readFileContent("request/initialize.json");
+        System.out.println("요청 JSON: " + jsonRequest);
+
+        // when
+        serverThread.start();
+        //outputStream.write((jsonRequest + "\n").getBytes(StandardCharsets.UTF_8));
+        outputStream.write((jsonRequest + "\n").getBytes());
+        outputStream.flush();
+
+        // then
+        // 응답 확인을 위해 약간의 대기 시간을 줌
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        assertTrue(serverThread.isAlive(), "서버 스레드가 실행 중이어야 합니다");
+    }
+
+    @Test
+    @DisplayName("toolsList")
+    void toolsList() throws IOException, URISyntaxException {
+
+        // given
+        String jsonRequest = readFileContent("request/toolsList.json");
         System.out.println("요청 JSON: " + jsonRequest);
 
         // when

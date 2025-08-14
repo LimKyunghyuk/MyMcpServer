@@ -1,26 +1,19 @@
 package org.devlion.mcp.server.tool;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.devlion.mcp.server.common.processor.Capability;
-//import org.devlion.mcp.server.config.ToolConfigLoader;
-import org.devlion.mcp.server.schema.InputSchema;
 import org.devlion.mcp.server.schema.McpMessage;
-import org.devlion.mcp.server.schema.Property;
 import org.devlion.mcp.server.schema.Tool;
-import org.devlion.mcp.server.util.ToolFileLoader;
+import org.devlion.mcp.server.util.FileLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 public class CalculatorTool implements Capability<Tool> {
     private static final Logger logger = LoggerFactory.getLogger(CalculatorTool.class);
 
-    private final Tool tool = ToolFileLoader.loadToolFromFile("calculator.json");
+    private final Tool tool = FileLoader.loadToolFromFile("/tools/calculator.json", Tool.class);
 
     @Override
     public String getName() {

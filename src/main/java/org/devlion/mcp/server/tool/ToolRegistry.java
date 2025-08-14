@@ -100,76 +100,76 @@ public class ToolRegistry {
     /**
      * 현재 시간 도구 핸들러
      */
-    private McpMessage handleCurrentTime(Object id, Map<String, Object> arguments) {
-        try {
-            String format = (String) arguments.getOrDefault("format", "yyyy-MM-dd HH:mm:ss");
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
-            String currentTime = LocalDateTime.now().format(formatter);
-
-            logger.info("현재 시간을 요청했습니다: {}", currentTime);
-
-            Map<String, Object> result = Map.of(
-                "content", List.of(Map.of(
-                    "type", "text",
-                    "text", "현재 시간: " + currentTime
-                )),
-                "isError", false
-            );
-
-            return McpMessage.response(id, result);
-
-        } catch (Exception e) {
-            logger.error("현재 시간 조회 중 오류 발생", e);
-            Map<String, Object> result = Map.of(
-                "content", List.of(Map.of(
-                    "type", "text",
-                    "text", "시간 조회 중 오류가 발생했습니다: " + e.getMessage()
-                )),
-                "isError", true
-            );
-            return McpMessage.response(id, result);
-        }
-    }
-
-
-
-    /**
-     * 인사 도구 핸들러
-     */
-    private McpMessage handleGreeting(Object id, Map<String, Object> arguments) {
-        try {
-            String name = (String) arguments.get("name");
-            String language = (String) arguments.getOrDefault("language", "korean");
-
-            String greeting;
-            if ("english".equalsIgnoreCase(language)) {
-                greeting = "Hello, " + name + "! Nice to meet you!";
-            } else {
-                greeting = "안녕하세요, " + name + "님! 만나서 반갑습니다!";
-            }
-
-            logger.info("인사를 전송했습니다: {}", name);
-
-            Map<String, Object> result = Map.of(
-                "content", List.of(Map.of(
-                    "type", "text",
-                    "text", greeting
-                )),
-                "isError", false
-            );
-
-            return McpMessage.response(id, result);
-
-        } catch (Exception e) {
-            logger.error("인사 처리 중 오류 발생", e);
-            Map<String, Object> result = Map.of(
-                "content", List.of(Map.of(
-                    "type", "text",
-                    "text", "인사 처리 중 오류가 발생했습니다: " + e.getMessage()
-                )),
-                "isError", true
-            );
-            return McpMessage.response(id, result);
-        }
-    }
+//    private McpMessage handleCurrentTime(Object id, Map<String, Object> arguments) {
+//        try {
+//            String format = (String) arguments.getOrDefault("format", "yyyy-MM-dd HH:mm:ss");
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+//            String currentTime = LocalDateTime.now().format(formatter);
+//
+//            logger.info("현재 시간을 요청했습니다: {}", currentTime);
+//
+//            Map<String, Object> result = Map.of(
+//                "content", List.of(Map.of(
+//                    "type", "text",
+//                    "text", "현재 시간: " + currentTime
+//                )),
+//                "isError", false
+//            );
+//
+//            return McpMessage.response(id, result);
+//
+//        } catch (Exception e) {
+//            logger.error("현재 시간 조회 중 오류 발생", e);
+//            Map<String, Object> result = Map.of(
+//                "content", List.of(Map.of(
+//                    "type", "text",
+//                    "text", "시간 조회 중 오류가 발생했습니다: " + e.getMessage()
+//                )),
+//                "isError", true
+//            );
+//            return McpMessage.response(id, result);
+//        }
+//    }
+//
+//
+//
+//    /**
+//     * 인사 도구 핸들러
+//     */
+//    private McpMessage handleGreeting(Object id, Map<String, Object> arguments) {
+//        try {
+//            String name = (String) arguments.get("name");
+//            String language = (String) arguments.getOrDefault("language", "korean");
+//
+//            String greeting;
+//            if ("english".equalsIgnoreCase(language)) {
+//                greeting = "Hello, " + name + "! Nice to meet you!";
+//            } else {
+//                greeting = "안녕하세요, " + name + "님! 만나서 반갑습니다!";
+//            }
+//
+//            logger.info("인사를 전송했습니다: {}", name);
+//
+//            Map<String, Object> result = Map.of(
+//                "content", List.of(Map.of(
+//                    "type", "text",
+//                    "text", greeting
+//                )),
+//                "isError", false
+//            );
+//
+//            return McpMessage.response(id, result);
+//
+//        } catch (Exception e) {
+//            logger.error("인사 처리 중 오류 발생", e);
+//            Map<String, Object> result = Map.of(
+//                "content", List.of(Map.of(
+//                    "type", "text",
+//                    "text", "인사 처리 중 오류가 발생했습니다: " + e.getMessage()
+//                )),
+//                "isError", true
+//            );
+//            return McpMessage.response(id, result);
+//        }
+//    }
 }

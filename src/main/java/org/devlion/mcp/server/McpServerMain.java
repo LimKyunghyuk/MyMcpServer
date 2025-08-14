@@ -64,7 +64,12 @@ public class McpServerMain {
     }
 
     public static void main(String[] args) {
-
+        // JAR 실행 시 UTF-8 인코딩 강제 설정
+//        System.setProperty("file.encoding", "UTF-8");
+//        System.setProperty("console.encoding", "UTF-8");
+//        System.setProperty("stdout.encoding", "UTF-8");
+//        System.setProperty("stderr.encoding", "UTF-8");
+        
         McpServerMain server = new McpServerMain();
         try {
             server.start();
@@ -78,6 +83,7 @@ public class McpServerMain {
         // 시작 메시지도 로그 파일에만 기록
         logger.info("MCP 서버가 시작되었습니다. 클라이언트 연결을 기다리는 중...");
 
+        // TODO: 파일에서 한 줄 json만 읽는 문제 조치 필요 
         // 표준입출력
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(System.out, "UTF-8"), true); // 자동 플러시 활성화
@@ -152,7 +158,7 @@ public class McpServerMain {
         }
     }
     
-    private McpMessage handleInitialize(Object id, Object params) {
+    public McpMessage handleInitialize(Object id, Object params) {
         logger.info("클라이언트 초기화 요청을 받았습니다");
         
         Map<String, Object> result = Map.of(
@@ -215,18 +221,6 @@ public class McpServerMain {
         } catch (Exception e) {
             logger.error("응답 전송 중 오류 발생", e);
         }
-    }
-
-    public ToolRegistry getToolRegistry() {
-        return toolRegistry;
-    }
-
-    public ResourceRegistry getResourceRegistry() {
-        return resourceRegistry;
-    }
-
-    public PromptRegistry getPromptRegistry() {
-        return promptRegistry;
     }
 
     public ExecutorService getExecutor() {

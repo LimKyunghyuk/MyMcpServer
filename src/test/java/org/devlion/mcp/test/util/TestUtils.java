@@ -34,17 +34,24 @@ public class TestUtils {
         // ProcessBuilder를 사용하여 더 안정적인 프로세스 실행
         ProcessBuilder processBuilder = new ProcessBuilder(
             "java", 
-            "-Dfile.encoding=UTF-8", 
-            "-Dconsole.encoding=UTF-8",
-            "-Dstdout.encoding=UTF-8",
-            "-Dstderr.encoding=UTF-8",
+//            "-Dfile.encoding=UTF-8",
+//            "-Dconsole.encoding=UTF-8",
+//            "-Dstdout.encoding=UTF-8",
+//            "-Dstderr.encoding=UTF-8",
+//            "-Dsun.stdout.encoding=UTF-8",
+//            "-Dsun.stderr.encoding=UTF-8",
             "-jar", 
             JAR_PATH
         );
         
         // 환경변수 설정
-        processBuilder.environment().put("LANG", "ko_KR.UTF-8");
-        processBuilder.environment().put("LC_ALL", "ko_KR.UTF-8");
+//        processBuilder.environment().put("LANG", "ko_KR.UTF-8");
+//        processBuilder.environment().put("LC_ALL", "ko_KR.UTF-8");
+        
+//        // Windows 환경에서 추가 설정
+//        if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+//            processBuilder.environment().put("JAVA_TOOL_OPTIONS", "-Dfile.encoding=UTF-8");
+//        }
         
         Process process = processBuilder.start();
 
