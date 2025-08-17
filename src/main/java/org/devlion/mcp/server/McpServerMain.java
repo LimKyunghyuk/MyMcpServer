@@ -2,10 +2,13 @@ package org.devlion.mcp.server;
 
 import org.devlion.mcp.server.prompt.PromptRegistry;
 import org.devlion.mcp.server.resource.ResourceRegistry;
+import org.devlion.mcp.server.schema.Initialize;
+import org.devlion.mcp.server.schema.Tool;
 import org.devlion.mcp.server.tool.ToolRegistry;
 import org.devlion.mcp.server.schema.McpError;
 import org.devlion.mcp.server.schema.McpMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.devlion.mcp.server.util.FileLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,9 +32,6 @@ public class McpServerMain {
     private final ResourceRegistry resourceRegistry;
     private final PromptRegistry promptRegistry;
     private final ExecutorService executor;
-    
-    private final Map<String, Object> serverInfo;
-    private final Map<String, Object> serverCapabilities;
 
     public McpServerMain() {
         // ObjectMapper UTF-8 설정 - ASCII 이스케이프 활성화로 한글 문제 방지
@@ -47,20 +47,6 @@ public class McpServerMain {
         if (!logDir.exists()) {
             logDir.mkdirs();
         }
-        
-        // 서버 정보 설정
-        this.serverInfo = Map.of(
-            "name", "example-mcp-server",
-            "version", "1.0.0"
-        );
-        
-        // 서버 역량 설정
-        this.serverCapabilities = Map.of(
-            "tools", Map.of("listChanged", false),
-            "resources", Map.of("listChanged", false),
-            "prompts", Map.of("listChanged", false),
-            "logging", Map.of()
-        );
     }
 
     public static void main(String[] args) {
@@ -160,14 +146,9 @@ public class McpServerMain {
     
     public McpMessage handleInitialize(Object id, Object params) {
         logger.info("클라이언트 초기화 요청을 받았습니다");
-        
-        Map<String, Object> result = Map.of(
-            "protocolVersion", "2024-11-05",
-            "capabilities", serverCapabilities,
-            "serverInfo", serverInfo
-        );
-        
-        return McpMessage.response(id, result);
+
+        Initialize initialize = FileLoader.loadToolFromFile("/initialize/initialize.json", Initialize.class);
+        return McpMessage.response(id, initialize);
     }
     
     private McpMessage handleListTools(Object id) {
