@@ -56,14 +56,26 @@ mvn exec:java -Dexec.mainClass="com.example.mcp.TestClient"
 
 ### 도구 (Tools)
 
-1. **current_time**: 현재 날짜와 시간을 반환
-   - 매개변수: `format` (선택사항) - 시간 형식 지정
-   
-2. **calculator**: 기본 수학 계산 수행
+1. **calculator**: 기본 수학 계산 수행
    - 매개변수: `a` (숫자), `b` (숫자), `operation` (add/subtract/multiply/divide)
-   
-3. **greeting**: 사용자에게 인사
-   - 매개변수: `name` (이름), `language` (korean/english, 선택사항)
+
+2. **philips-hue**: 필립스 휴 스마트 조명 제어
+   - 매개변수: 
+     - `lightId` (필수) - 조명 ID (예: 3)
+     - `on` (선택사항) - 조명 켜기/끄기 (true/false)
+     - `brightness` (선택사항) - 밝기 (0-254)
+     - `saturation` (선택사항) - 채도 (0-254) 
+     - `hue` (선택사항) - 색상 (0-65535)
+   - 예제:
+     ```json
+     {
+       "lightId": 3,
+       "on": true,
+       "brightness": 254,
+       "saturation": 254,
+       "hue": 10000
+     }
+     ```
 
 ### 리소스 (Resources)
 
@@ -114,6 +126,23 @@ MyMcpServer/
 - **에러 핸들링**: 표준 JSON-RPC 에러 코드 지원
 
 ## 설정
+
+### 필립스 휴 설정
+
+필립스 휴 조명을 제어하려면 `src/main/java/org/devlion/mcp/server/tool/PhilipsHueTool.java` 파일에서 다음 설정을 업데이트하세요:
+
+```java
+private static final String HOSTNAME = "http://192.168.0.201";  // 휴 브리지 IP 주소
+private static final String USERNAME = "your-hue-username";      // 휴 브리지 사용자명
+```
+
+**휴 브리지 사용자명 생성 방법:**
+1. 휴 브리지의 버튼을 누릅니다
+2. 30초 이내에 다음 API 호출을 실행합니다:
+   ```bash
+   curl -X POST http://[브리지IP]/api -d '{"devicetype":"mcp-server"}'
+   ```
+3. 응답에서 받은 `username`을 코드에 설정합니다
 
 ### 로깅 설정
 
@@ -179,6 +208,25 @@ MyMcpServer/
   "params": {
     "name": "calculator",
     "arguments": {"a": 10, "b": 5, "operation": "add"}
+  }
+}
+```
+
+**필립스 휴 조명 제어:**
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "philips-hue",
+    "arguments": {
+      "lightId": 3,
+      "on": true,
+      "brightness": 254,
+      "saturation": 254,
+      "hue": 10000
+    }
   }
 }
 ```

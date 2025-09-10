@@ -33,6 +33,7 @@ public class ToolRegistry {
         try {
 
             tools.add(new CalculatorTool());
+            tools.add(new PhilipsHueTool());
 
 //            List<Tool> loadedTools = ToolConfigLoader.loadAllTools();
 //            tools.addAll(loadedTools);

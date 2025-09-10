@@ -1,0 +1,36 @@
+{
+  "name": "philips-hue",
+  "description": "필립스 휴 스마트 조명을 제어합니다",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "lightId": {
+        "type": "number",
+        "description": "조명 ID (예: 3)"
+      },
+      "on": {
+        "type": "boolean",
+        "description": "조명 켜기/끄기"
+      },
+      "brightness": {
+        "type": "number",
+        "description": "밝기 (0-254)",
+        "minimum": 0,
+        "maximum": 254
+      },
+      "saturation": {
+        "type": "number",
+        "description": "채도 (0-254)",
+        "minimum": 0,
+        "maximum": 254
+      },
+      "hue": {
+        "type": "number",
+        "description": "색상 (0-65535)",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "required": ["lightId"]
+  }
+}
